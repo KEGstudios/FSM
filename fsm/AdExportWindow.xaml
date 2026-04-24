@@ -1,0 +1,246 @@
+﻿<Window x:Class="fsm.AdExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AD User Export"
+        Height="720" Width="1180"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- Kaynaklar -->
+    <Window.Resources>
+        <!-- Arkaplan görseli -->
+        <ImageBrush x:Key="BgBrush"
+                    ImageSource="Assets/bg.png"
+                    Stretch="UniformToFill"
+                    AlignmentX="Center"
+                    AlignmentY="Center"/>
+
+        <!-- Kart -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#19000000"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.20" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Düz buton -->
+        <Style TargetType="Button" x:Key="BtnBase">
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="MinWidth" Value="110"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              Margin="4,0,4,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        </Style>
+
+        <!-- Primary (yeşil) -->
+        <Style TargetType="Button" x:Key="BtnPrimary" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Background" Value="#108775"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#108775"/>
+        </Style>
+
+        <!-- Ghost/ikincil -->
+        <Style TargetType="Button" x:Key="BtnGhost" BasedOn="{StaticResource BtnBase}">
+            <Setter Property="Background" Value="#F3F4F6"/>
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+        </Style>
+
+        <!-- İnce TextBox -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+
+        <!-- İnce ProgressBar -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Foreground" Value="#108775"/>
+            <Setter Property="Background" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Arkaplan resmi uygula -->
+    <Window.Background>
+        <StaticResource ResourceKey="BgBrush"/>
+    </Window.Background>
+
+    <!-- Kart -->
+    <Grid Margin="20">
+        <Border Style="{StaticResource CardBorder}">
+            <Grid>
+                <!-- 0 header, 1 açıklama, 2 filtre, 3 alan listesi (*), 4 output, 5 status, 6 alt butonlar -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,4,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Content="← Back"
+                            Click="Back_Click"
+                            Style="{StaticResource BtnGhost}"
+                            Padding="18,8"
+                            MinWidth="90"/>
+                    <TextBlock Grid.Column="1"
+                               Text="AD User Export"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"
+                               Margin="16,0,0,0"/>
+                </Grid>
+
+                <!-- Alt açıklama -->
+                <TextBlock Grid.Row="1"
+                           Text="Select the fields to include in the CSV:"
+                           Margin="0,0,0,12"
+                           FontWeight="SemiBold"/>
+
+                <!-- Filtre ve toplu seçim -->
+                <Grid Grid.Row="2" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Search fields:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+                    <TextBox x:Name="txtFilter"
+                             Grid.Column="1"
+                             TextChanged="Filter_TextChanged"/>
+
+                    <Button Grid.Column="2"
+                            Content="Select All"
+                            Style="{StaticResource BtnGhost}"
+                            Margin="10,0,0,0"
+                            Click="SelectAll_Click"/>
+                    <Button Grid.Column="3"
+                            Content="Clear"
+                            Style="{StaticResource BtnGhost}"
+                            Margin="10,0,0,0"
+                            Click="ClearAll_Click"/>
+                </Grid>
+
+                <!-- Alan listesi: 3 sütun, esner -->
+                <Border Grid.Row="3"
+                        BorderBrush="#E5E7EB"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="8">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel x:Name="LeftPanel"   Grid.Column="0" />
+                            <StackPanel x:Name="MiddlePanel" Grid.Column="1" />
+                            <StackPanel x:Name="RightPanel"  Grid.Column="2" />
+                        </Grid>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Output CSV seçimi -->
+                <Grid Grid.Row="4" Margin="0,12,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Output CSV:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBox x:Name="txtOutput" Grid.Column="1"/>
+                    <Button Grid.Column="2"
+                            Content="Save As..."
+                            Style="{StaticResource BtnGhost}"
+                            Margin="10,0,0,0"
+                            Click="BrowseOutput_Click"/>
+                </Grid>
+
+                <!-- Status bar -->
+                <Grid Grid.Row="5" Margin="0,0,0,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="Time:" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="txtElapsed2" Text=" 00:00:00" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Scanned:" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="txtScanned2" Text=" 0" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Current:" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="txtCurrent2" Text=" -" VerticalAlignment="Center"
+                                   Width="420" TextTrimming="CharacterEllipsis" Margin="6,0,0,0"/>
+                    </StackPanel>
+
+                    <ProgressBar x:Name="prg" Grid.Row="1"
+                                 Minimum="0" Maximum="100" Value="0"/>
+                </Grid>
+
+                <!-- Alt aksiyonlar (butonlar daha yüksek) -->
+                <StackPanel Grid.Row="6"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <Button x:Name="btnRun"
+                            Content="Run"
+                            Style="{StaticResource BtnPrimary}"
+                            Height="40"
+                            Padding="28,12"
+                            Click="Run_Click"
+                            Margin="0,0,10,0"/>
+                    <Button Content="Open CSV"
+                            Style="{StaticResource BtnGhost}"
+                            Height="40"
+                            Padding="24,12"
+                            Click="OpenCsv_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
